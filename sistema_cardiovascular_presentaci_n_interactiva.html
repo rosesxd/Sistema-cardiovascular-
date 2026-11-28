@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Sistema Cardiovascular | Infografía Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        oxy: {
+                            light: '#fee2e2',
+                            DEFAULT: '#ef4444',
+                            dark: '#b91c1c',
+                        },
+                        deoxy: {
+                            light: '#dbeafe',
+                            DEFAULT: '#3b82f6',
+                            dark: '#1d4ed8',
+                        },
+                        slate: {
+                            850: '#1e293b',
+                            950: '#0a0f1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animaciones médicas personalizadas para máxima fluidez en proyector */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.12); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.08); }
+            70% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-heartbeat {
+            animation: heartbeat var(--beat-duration, 1s) infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        /* Flujo sanguíneo animado en SVG */
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -100;
+            }
+        }
+
+        @keyframes dashFlowReverse {
+            to {
+                stroke-dashoffset: 100;
+            }
+        }
+
+        .flow-path {
+            stroke-dasharray: 12 8;
+            animation: dashFlow var(--flow-speed, 1.5s) linear infinite;
+        }
+
+        .flow-path-reverse {
+            stroke-dasharray: 12 8;
+            animation: dashFlowReverse var(--flow-speed, 1.5s) linear infinite;
+        }
+
+        /* Efecto de pulso en nodos interactivos */
+        @keyframes nodePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+
+        .hotspot-pulse {
+            animation: nodePulse 2s infinite;
+        }
+
+        /* Ocultar scrollbar en navegación móvil */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-rose-500 selection:text-white overflow-x-hidden">
+
+    <!-- Barra de Navegación Superior Fija (Controles de Exposición) -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Logo / Título corto -->
+            <a href="#hero" class="flex items-center gap-3 group shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center shadow-lg shadow-rose-500/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-6 h-6 text-white animate-heartbeat" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <div class="hidden sm:block">
+                    <span class="font-display font-extrabold text-lg tracking-tight text-white block leading-none">CARDIO<span class="text-rose-500">LAB</span></span>
+                    <span class="text-xs text-slate-400 font-medium">Guía Interactiva</span>
+                </div>
+            </a>
+
+            <!-- Navegación por Diapositivas / Secciones -->
+            <nav aria-label="Secciones de la exposición" class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1">
+                <button onclick="navigateTo('hero')" data-nav="hero" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-rose-600 text-white">
+                    1. Inicio
+                </button>
+                <button onclick="navigateTo('anatomia')" data-nav="anatomia" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap">
+                    2. Anatomía
+                </button>
+                <button onclick="navigateTo('circulacion')" data-nav="circulacion" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap">
+                    3. Circulación
+                </button>
+                <button onclick="navigateTo('sangre')" data-nav="sangre" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap">
+                    4. La Sangre
+                </button>
+                <button onclick="navigateTo('salud')" data-nav="salud" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap">
+                    5. Datos y Salud
+                </button>
+            </nav>
+
+            <!-- Controles de Proyector (Pantalla Completa y Tamaño de Texto) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-fullscreen" onclick="toggleFullScreen()" title="Modo Proyector (Pantalla Completa)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center gap-2 text-xs font-semibold">
+                    <svg id="icon-expand" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                    <span class="hidden md:inline">Proyectar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Botones Flotantes de Avance de Diapositiva (Ideal para exponer con clic o teclado) -->
+    <div class="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-slate-900/90 backdrop-blur-md p-2 rounded-2xl border border-slate-700 shadow-2xl">
+        <button onclick="prevSlide()" aria-label="Sección anterior" class="p-3 rounded-xl bg-slate-800 hover:bg-rose-600 text-white transition-colors" title="Anterior (Flecha Izquierda)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <span id="slide-indicator" class="px-3 text-sm font-bold text-slate-300 tabular-nums">1 / 5</span>
+        <button onclick="nextSlide()" aria-label="Siguiente sección" class="p-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white transition-colors shadow-lg shadow-rose-600/30" title="Siguiente (Flecha Derecha)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+    </div>
+
+    <main class="pt-20">
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 1: HERO / PORTADA DE EXPOSICIÓN                               -->
+        <!-- ===================================================================== -->
+        <section id="hero" class="min-h-[calc(100vh-5rem)] flex items-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b border-slate-800/80">
+            <!-- Fondo decorativo sutil -->
+            <div class="absolute inset-0 pointer-events-none">
+                <div class="absolute top-1/4 -left-20 w-96 h-96 bg-rose-600/10 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-1/4 -right-20 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
+            </div>
+
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+                <!-- Columna de Texto Principal -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm font-bold tracking-wide uppercase">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                        Anatomía y Fisiología Humana
+                    </div>
+                    
+                    <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.1]">
+                        El Sistema <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-rose-500 to-red-600">Cardiovascular</span>
+                    </h1>
+                    
+                    <p class="text-lg sm:text-2xl text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                        El motor vital del cuerpo humano: una red perfecta de <strong class="text-white font-semibold">100,000 km de vasos sanguíneos</strong> impulsados por un órgano incansable que transporta oxígeno y nutrientes a cada célula.
+                    </p>
+
+                    <!-- Métricas rápidas de impacto visual -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-6 pt-4 max-w-xl mx-auto lg:mx-0">
+                        <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-rose-500">~100 mil</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">Latidos al día</div>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-blue-400">5 Litros</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">De sangre aprox.</div>
+                        </div>
+                        <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-2xl">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400">60 seg.</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">Ciclo completo</div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <button onclick="navigateTo('anatomia')" class="px-8 py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-lg shadow-xl shadow-rose-600/25 transition-all flex items-center gap-3">
+                            Comenzar Exposición
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </button>
+                        <button onclick="navigateTo('circulacion')" class="px-6 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-lg border border-slate-700 transition-all">
+                            Ir al Simulador
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna Visual: Corazón Estilizado Latiendo -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                    <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
+                        <!-- Anillos de onda de pulso -->
+                        <div class="absolute inset-0 rounded-full border-2 border-rose-500/20 animate-ping" style="animation-duration: 3s;"></div>
+                        <div class="absolute inset-6 rounded-full border border-blue-500/20"></div>
+                        <div class="absolute inset-12 rounded-full bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 shadow-2xl flex items-center justify-center">
+                            <!-- SVG Anatómico Estilizado -->
+                            <svg class="w-48 h-48 sm:w-64 sm:h-64 animate-heartbeat drop-shadow-[0_0_25px_rgba(244,63,94,0.45)]" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Vena Cava Superior (Azul) -->
+                                <path d="M72 30V70H90V30H72Z" fill="#2563EB"/>
+                                <!-- Arteria Aorta (Rojo intenso) -->
+                                <path d="M95 65C95 35 135 35 135 65V78H117V65C117 55 113 55 113 65V75H95V65Z" fill="#DC2626"/>
+                                <path d="M105 38V24M118 39V25M128 44L136 32" stroke="#DC2626" stroke-width="6" stroke-linecap="round"/>
+                                <!-- Arteria Pulmonar (Azul) -->
+                                <path d="M88 72C88 55 125 52 145 60L140 74C125 68 104 70 104 82H88V72Z" fill="#3B82F6"/>
+                                <!-- Cuerpo Principal del Corazón -->
+                                <path d="M55 95C42 125 68 165 105 180C142 165 162 125 148 92C138 70 112 72 100 84C88 72 65 72 55 95Z" fill="url(#heartGrad)"/>
+                                <!-- División Septal / Detalle anatómico -->
+                                <path d="M98 92C102 122 104 148 105 174" stroke="#7F1D1D" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+                                <path d="M62 105C78 112 92 110 100 104" stroke="#93C5FD" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+                                <path d="M142 102C126 110 112 108 103 102" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+                                <defs>
+                                    <linearGradient id="heartGrad" x1="50" y1="80" x2="150" y2="175" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#3B82F6"/>
+                                        <stop offset="45%" stop-color="#E11D48"/>
+                                        <stop offset="100%" stop-color="#991B1B"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-3 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> Lado Derecho (Sin O₂)
+                        <span class="mx-1">•</span>
+                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Lado Izquierdo (Con O₂)
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 2: ANATOMÍA INTERACTIVA DEL CORAZÓN Y VASOS SANGUÍNEOS        -->
+        <!-- ===================================================================== -->
+        <section id="anatomia" class="min-h-screen py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-800/80 bg-slate-900/40">
+            <div class="max-w-7xl mx-auto">
+                <!-- Encabezado de Sección -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <span class="text-rose-500 font-bold tracking-wider uppercase text-sm">02. Estructura Interna</span>
+                        <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mt-1">Anatomía Interactiva</h2>
+                    </div>
+                    <!-- Selector de Sub-vista: Corazón vs Vasos Sanguíneos -->
+                    <div class="inline-flex p-1.5 rounded-2xl bg-slate-900 border border-slate-800 self-start">
+                        <button id="tab-corazon" onclick="switchAnatomyTab('corazon')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white transition-all">
+                            Cavidades y Válvulas
+                        </button>
+                        <button id="tab-vasos" onclick="switchAnatomyTab('vasos')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition-all">
+                            Vasos Sanguíneos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- VISTA A: ANATOMÍA DEL CORAZÓN -->
+                <div id="view-corazon" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Diagrama SVG Interactivo del Corazón -->
+                    <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-8 shadow-2xl relative">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs sm:text-sm font-semibold text-slate-400">Haz clic en cualquier número o estructura para inspeccionar:</span>
+                            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Corte Frontal</span>
+                        </div>
+
+                        <div class="relative w-full max-w-lg mx-auto">
+                            <svg viewBox="0 0 500 460" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Vena Cava Superior e Inferior (Azul oscuro) -->
+                                <path d="M150 30 H195 V145 H150 Z" fill="#1E3A8A" stroke="#3B82F6" stroke-width="3"/>
+                                <path d="M155 310 H195 V420 H155 Z" fill="#1E3A8A" stroke="#3B82F6" stroke-width="3"/>
+                                
+                                <!-- Cayado Aórtico (Rojo) -->
+                                <path d="M235 160 V85 C235 35 335 35 335 95 V140 H295 V95 C295 75 275 75 275 95 V160 Z" fill="#991B1B" stroke="#EF4444" stroke-width="3"/>
+                                <!-- Ramas superiores de la Aorta -->
+                                <rect x="255" y="20" width="14" height="32" rx="4" fill="#991B1B" stroke="#EF4444" stroke-width="2"/>
+                                <rect x="280" y="18" width="14" height="32" rx="4" fill="#991B1B" stroke="#EF4444" stroke-width="2"/>
+                                <rect x="305" y="24" width="14" height="32" rx="4" fill="#991B1B" stroke="#EF4444" stroke-width="2"/>
+
+                                <!-- Tronco Pulmonar (Azul brillante) -->
+                                <path d="M210 210 V125 C210 100 245 95 365 95 V125 C270 125 245 128 245 150 V210 Z" fill="#1D4ED8" stroke="#60A5FA" stroke-width="3"/>
+                                <path d="M210 115 H115 V140 H210 Z" fill="#1D4ED8" stroke="#60A5FA" stroke-width="3"/>
+
+                                <!-- Venas Pulmonares (Rojo claro) -->
+                                <path d="M365 165 H435 V185 H365 Z" fill="#B91C1C" stroke="#F87171" stroke-width="2"/>
+                                <path d="M365 200 H435 V220 H365 Z" fill="#B91C1C" stroke="#F87171" stroke-width="2"/>
+
+                                <!-- Contorno Externo del Miocardio (Pared Muscular) -->
+                                <path d="M125 140 C85 170 95 330 245 415 C385 355 415 200 365 145 C325 110 175 110 125 140 Z" fill="#450A0A" stroke="#F43F5E" stroke-width="5"/>
+
+                                <!-- CAVIDAD 1: Aurícula Derecha (Azul) -->
+                                <path onclick="selectHeartPart('auricula_derecha')" class="cursor-pointer hover:opacity-90 transition-opacity" d="M135 145 C110 170 115 225 145 240 H205 V145 Z" fill="#2563EB" stroke="#93C5FD" stroke-width="3"/>
+
+                                <!-- CAVIDAD 2: Ventrículo Derecho (Azul medio) -->
+                                <path onclick="selectHeartPart('ventriculo_derecho')" class="cursor-pointer hover:opacity-90 transition-opacity" d="M145 250 C140 315 190 365 240 385 L235 250 Z" fill="#1E40AF" stroke="#60A5FA" stroke-width="3"/>
+
+                                <!-- CAVIDAD 3: Aurícula Izquierda (Rojo) -->
+                                <path onclick="selectHeartPart('auricula_izquierda')" class="cursor-pointer hover:opacity-90 transition-opacity" d="M285 145 H355 C380 170 380 220 355 240 H285 Z" fill="#DC2626" stroke="#FCA5A5" stroke-width="3"/>
+
+                                <!-- CAVIDAD 4: Ventrículo Izquierdo (Rojo intenso - pared más gruesa) -->
+                                <path onclick="selectHeartPart('ventriculo_izquierdo')" class="cursor-pointer hover:opacity-90 transition-opacity" d="M265 250 L255 385 C325 355 365 295 355 250 Z" fill="#B91C1C" stroke="#F87171" stroke-width="3"/>
+
+                                <!-- Tabique Interventricular (Septo) -->
+                                <path d="M238 245 L243 392 L252 392 L262 245 Z" fill="#7F1D1D"/>
+
+                                <!-- VÁLVULAS CARDÍACAS (Blanco / Amarillo brillante para contraste) -->
+                                <!-- Válvula Tricúspide -->
+                                <g onclick="selectHeartPart('valvulas')" class="cursor-pointer group">
+                                    <path d="M148 245 L175 262 M202 245 L178 262" stroke="#FDE047" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+                                <!-- Válvula Mitral (Bicúspide) -->
+                                <g onclick="selectHeartPart('valvulas')" class="cursor-pointer group">
+                                    <path d="M290 245 L318 262 M348 245 L322 262" stroke="#FDE047" stroke-width="6" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- Marcadores Numéricos Interactivos (Hotspots) -->
+                                <!-- 1. Aurícula Derecha -->
+                                <g onclick="selectHeartPart('auricula_derecha')" class="cursor-pointer">
+                                    <circle cx="165" cy="190" r="18" fill="#0F172A" stroke="#60A5FA" stroke-width="3"/>
+                                    <text x="165" y="196" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="16">1</text>
+                                </g>
+                                <!-- 2. Ventrículo Derecho -->
+                                <g onclick="selectHeartPart('ventriculo_derecho')" class="cursor-pointer">
+                                    <circle cx="195" cy="310" r="18" fill="#0F172A" stroke="#60A5FA" stroke-width="3"/>
+                                    <text x="195" y="316" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="16">2</text>
+                                </g>
+                                <!-- 3. Aurícula Izquierda -->
+                                <g onclick="selectHeartPart('auricula_izquierda')" class="cursor-pointer">
+                                    <circle cx="325" cy="190" r="18" fill="#0F172A" stroke="#F87171" stroke-width="3"/>
+                                    <text x="325" y="196" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="16">3</text>
+                                </g>
+                                <!-- 4. Ventrículo Izquierdo -->
+                                <g onclick="selectHeartPart('ventriculo_izquierdo')" class="cursor-pointer">
+                                    <circle cx="305" cy="310" r="18" fill="#0F172A" stroke="#F87171" stroke-width="3"/>
+                                    <text x="305" y="316" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="16">4</text>
+                                </g>
+                                <!-- 5. Válvulas -->
+                                <g onclick="selectHeartPart('valvulas')" class="cursor-pointer">
+                                    <circle cx="248" cy="245" r="18" fill="#0F172A" stroke="#FDE047" stroke-width="3"/>
+                                    <text x="248" y="251" text-anchor="middle" fill="#FDE047" font-weight="bold" font-size="16">5</text>
+                                </g>
+                                <!-- 6. Grandes Vasos (Aorta y Cava) -->
+                                <g onclick="selectHeartPart('grandes_vasos')" class="cursor-pointer">
+                                    <circle cx="285" cy="65" r="18" fill="#0F172A" stroke="#FB7185" stroke-width="3"/>
+                                    <text x="285" y="71" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="16">6</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Botones rápidos debajo del SVG para facilitar el clic en exposición -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
+                            <button onclick="selectHeartPart('auricula_derecha')" id="btn-part-auricula_derecha" class="part-btn text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0">1</span> Aurícula Der.
+                            </button>
+                            <button onclick="selectHeartPart('ventriculo_derecho')" id="btn-part-ventriculo_derecho" class="part-btn text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shrink-0">2</span> Ventrículo Der.
+                            </button>
+                            <button onclick="selectHeartPart('auricula_izquierda')" id="btn-part-auricula_izquierda" class="part-btn text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shrink-0">3</span> Aurícula Izq.
+                            </button>
+                            <button onclick="selectHeartPart('ventriculo_izquierdo')" id="btn-part-ventriculo_izquierdo" class="part-btn text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs shrink-0">4</span> Ventrículo Izq.
+                            </button>
+                            <button onclick="selectHeartPart('valvulas')" id="btn-part-valvulas" class="part-btn text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs shrink-0">5</span> Válvulas
+                            </button>
+                            <button onclick="selectHeartPart('grandes_vasos')" id="btn-part-grandes_vasos" class="part-btn text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs shrink-0">6</span> Aorta y Cavas
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel de Información Detallada (Tarjeta Grande para Proyector) -->
+                    <div class="lg:col-span-5">
+                        <div id="heart-detail-card" class="bg-slate-900 border-2 border-rose-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl transition-all">
+                            <div class="flex items-center justify-between gap-4 mb-4">
+                                <span id="detail-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                                    Cavidad Inferior Izquierda
+                                </span>
+                                <span id="detail-blood-type" class="flex items-center gap-1.5 text-xs font-bold text-rose-400">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500"></span> Sangre Oxigenada
+                                </span>
+                            </div>
+
+                            <h3 id="detail-title" class="font-display text-2xl sm:text-4xl font-extrabold text-white mb-4">
+                                Ventrículo Izquierdo
+                            </h3>
+
+                            <p id="detail-desc" class="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
+                                Es la cámara más fuerte y musculosa del corazón. Recibe sangre rica en oxígeno desde la aurícula izquierda y la bombea con gran presión hacia la arteria aorta para abastecer a todo el cuerpo.
+                            </p>
+
+                            <div class="space-y-4 bg-slate-950/70 p-5 rounded-2xl border border-slate-800">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Función Clave</span>
+                                    <p id="detail-function" class="text-white font-semibold text-base sm:text-lg">
+                                        Impulsar la sangre hacia la Circulación Mayor (Sistémica).
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-slate-800/80">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400 block mb-1">Dato Clave para Exposición</span>
+                                    <p id="detail-fact" class="text-slate-300 text-sm sm:text-base">
+                                        Su pared muscular (miocardio) es hasta 3 veces más gruesa que la del ventrículo derecho debido a la alta presión que debe generar.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VISTA B: VASOS SANGUÍNEOS (Arterias, Venas, Capilares) -->
+                <div id="view-vasos" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Arterias -->
+                    <div class="bg-slate-900 border border-slate-800 hover:border-rose-500/50 rounded-3xl p-6 sm:p-8 transition-all flex flex-col justify-between shadow-xl">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mb-6">
+                                <svg class="w-8 h-8 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <circle cx="12" cy="12" r="4" stroke-width="3" />
+                                </svg>
+                            </div>
+                            <div class="inline-block px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 text-xs font-bold mb-3">Alta Presión</div>
+                            <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">Arterias</h3>
+                            <p class="text-slate-300 text-base leading-relaxed mb-6">
+                                Vasos sanguíneos de paredes gruesas y muy elásticas que <strong class="text-white">salen del corazón</strong> para distribuir sangre hacia los tejidos.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-slate-400">Dirección:</span><span class="text-white font-semibold">Corazón → Cuerpo</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Sangre:</span><span class="text-rose-400 font-semibold">Oxigenada (exc. Pulmonar)</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Principal:</span><span class="text-white font-semibold">Arteria Aorta</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Capilares -->
+                    <div class="bg-slate-900 border border-slate-800 hover:border-purple-500/50 rounded-3xl p-6 sm:p-8 transition-all flex flex-col justify-between shadow-xl">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center mb-6">
+                                <svg class="w-8 h-8 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 12h4l3-6 4 12 3-6h2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="inline-block px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 text-xs font-bold mb-3">Intercambio Celular</div>
+                            <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">Capilares</h3>
+                            <p class="text-slate-300 text-base leading-relaxed mb-6">
+                                Vasos microscópicos con una pared de <strong class="text-white">una sola célula de espesor</strong> que conectan arteriolas con vénulas.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-slate-400">Función:</span><span class="text-white font-semibold">Intercambio de gases</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Entrega:</span><span class="text-rose-400 font-semibold">O₂ y nutrientes</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Recoge:</span><span class="text-blue-400 font-semibold">CO₂ y desechos</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Venas -->
+                    <div class="bg-slate-900 border border-slate-800 hover:border-blue-500/50 rounded-3xl p-6 sm:p-8 transition-all flex flex-col justify-between shadow-xl">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mb-6">
+                                <svg class="w-8 h-8 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M9 12l3-3 3 3" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="inline-block px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-bold mb-3">Retorno con Válvulas</div>
+                            <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">Venas</h3>
+                            <p class="text-slate-300 text-base leading-relaxed mb-6">
+                                Vasos de paredes más delgadas que <strong class="text-white">regresan la sangre al corazón</strong>. Poseen válvulas internas para evitar el retroceso.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-slate-400">Dirección:</span><span class="text-white font-semibold">Cuerpo → Corazón</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Sangre:</span><span class="text-blue-400 font-semibold">Desoxigenada (exc. Pulm.)</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Principales:</span><span class="text-white font-semibold">Venas Cavas Sup/Inf</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 3: SIMULADOR INTERACTIVO DE CIRCULACIÓN MAYOR Y MENOR         -->
+        <!-- ===================================================================== -->
+        <section id="circulacion" class="min-h-screen py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-800/80">
+            <div class="max-w-7xl mx-auto">
+                <!-- Encabezado y Controles del Simulador -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                    <div>
+                        <span class="text-blue-400 font-bold tracking-wider uppercase text-sm">03. Dinámica del Flujo Sanguíneo</span>
+                        <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mt-1">Doble Circulación Sanguínea</h2>
+                        <p class="text-slate-400 text-base sm:text-lg mt-2 max-w-2xl">
+                            El corazón humano funciona como dos bombas sincronizadas en un circuito cerrado. Alterna los modos para explicar cada recorrido en tu exposición.
+                        </p>
+                    </div>
+
+                    <!-- Panel de Control Interactivo -->
+                    <div class="flex flex-wrap items-center gap-3 bg-slate-900 p-3 rounded-2xl border border-slate-800 shadow-lg">
+                        <!-- Selector de Circuito -->
+                        <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                            <button onclick="setCirculationMode('ambas')" id="circ-btn-ambas" class="circ-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-slate-800 text-white transition-all">
+                                Completa
+                            </button>
+                            <button onclick="setCirculationMode('menor')" id="circ-btn-menor" class="circ-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all">
+                                Menor (Pulmonar)
+                            </button>
+                            <button onclick="setCirculationMode('mayor')" id="circ-btn-mayor" class="circ-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all">
+                                Mayor (Sistémica)
+                            </button>
+                        </div>
+
+                        <!-- Control de Ritmo Cardíaco (Reposo vs Ejercicio) -->
+                        <button id="btn-heart-rate" onclick="toggleHeartRate()" class="px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all">
+                            <span id="bpm-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span id="bpm-label">Reposo: 70 LPM</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Principal del Simulador -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Lienzo SVG Animado de la Circulación -->
+                    <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+                        <!-- Leyenda Superior -->
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-2 px-2">
+                            <div class="flex items-center gap-4 text-xs sm:text-sm font-semibold">
+                                <span class="flex items-center gap-2 text-rose-400">
+                                    <span class="w-4 h-1.5 rounded-full bg-rose-500 inline-block"></span> Sangre Oxigenada (O₂)
+                                </span>
+                                <span class="flex items-center gap-2 text-blue-400">
+                                    <span class="w-4 h-1.5 rounded-full bg-blue-500 inline-block"></span> Sangre Desoxigenada (CO₂)
+                                </span>
+                            </div>
+                            <span id="sim-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300">
+                                Vista: Circuito Completo
+                            </span>
+                        </div>
+
+                        <svg viewBox="0 0 600 500" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <!-- ================= NODO SUPERIOR: PULMONES ================= -->
+                            <g id="node-lungs" class="transition-opacity duration-300">
+                                <rect x="190" y="20" width="220" height="75" rx="20" fill="#1E293B" stroke="#38BDF8" stroke-width="2.5"/>
+                                <!-- Icono estilizado de pulmones -->
+                                <path d="M235 42 C220 42 212 60 215 78 C225 80 238 75 238 62 Z" fill="#38BDF8" opacity="0.8"/>
+                                <path d="M248 42 C263 42 271 60 268 78 C258 80 245 75 245 62 Z" fill="#38BDF8" opacity="0.8"/>
+                                <text x="330" y="54" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="16">PULMONES</text>
+                                <text x="330" y="74" text-anchor="middle" fill="#94A3B8" font-size="12">Intercambio Alveolar (CO₂ → O₂)</text>
+                            </g>
+
+                            <!-- ================= CIRCUITO MENOR (PULMONAR) ================= -->
+                            <g id="circuit-menor" class="transition-opacity duration-300">
+                                <!-- Vía Azul: Ventrículo Derecho -> Pulmones (Arteria Pulmonar) -->
+                                <path d="M265 215 L140 215 C115 215 115 58 140 58 L190 58" fill="none" stroke="#1E3A8A" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M265 215 L140 215 C115 215 115 58 140 58 L190 58" fill="none" stroke="#3B82F6" stroke-width="6" stroke-linecap="round" class="flow-path"/>
+                                
+                                <!-- Etiqueta Arteria Pulmonar -->
+                                <rect x="45" y="122" width="135" height="28" rx="8" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>
+                                <text x="112" y="140" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="bold">Arteria Pulmonar</text>
+
+                                <!-- Vía Roja: Pulmones -> Aurícula Izquierda (Venas Pulmonares) -->
+                                <path d="M410 58 L460 58 C485 58 485 215 460 215 L335 215" fill="none" stroke="#7F1D1D" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M410 58 L460 58 C485 58 485 215 460 215 L335 215" fill="none" stroke="#EF4444" stroke-width="6" stroke-linecap="round" class="flow-path"/>
+
+                                <!-- Etiqueta Venas Pulmonares -->
+                                <rect x="420" y="122" width="135" height="28" rx="8" fill="#0F172A" stroke="#EF4444" stroke-width="1.5"/>
+                                <text x="487" y="140" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="bold">Venas Pulmonares</text>
+                            </g>
+
+                            <!-- ================= CIRCUITO MAYOR (SISTÉMICO) ================= -->
+                            <g id="circuit-mayor" class="transition-opacity duration-300">
+                                <!-- Vía Roja: Ventrículo Izquierdo -> Cuerpo (Arteria Aorta) -->
+                                <path d="M335 285 L460 285 C485 285 485 442 460 442 L410 442" fill="none" stroke="#7F1D1D" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M335 285 L460 285 C485 285 485 442 460 442 L410 442" fill="none" stroke="#EF4444" stroke-width="6" stroke-linecap="round" class="flow-path"/>
+
+                                <!-- Etiqueta Arteria Aorta -->
+                                <rect x="425" y="348" width="125" height="28" rx="8" fill="#0F172A" stroke="#EF4444" stroke-width="1.5"/>
+                                <text x="487" y="366" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="bold">Arteria Aorta</text>
+
+                                <!-- Vía Azul: Cuerpo -> Aurícula Derecha (Venas Cavas) -->
+                                <path d="M190 442 L140 442 C115 442 115 285 140 285 L265 285" fill="none" stroke="#1E3A8A" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M190 442 L140 442 C115 442 115 285 140 285 L265 285" fill="none" stroke="#3B82F6" stroke-width="6" stroke-linecap="round" class="flow-path"/>
+
+                                <!-- Etiqueta Venas Cavas -->
+                                <rect x="50" y="348" width="125" height="28" rx="8" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>
+                                <text x="112" y="366" text-anchor="middle" fill="#93C5FD" font-size="11" font-weight="bold">Venas Cavas</text>
+                            </g>
+
+                            <!-- ================= NODO CENTRAL: CORAZÓN (4 CÁMARAS) ================= -->
+                            <g id="node-heart" class="animate-heartbeat">
+                                <rect x="225" y="185" width="150" height="130" rx="24" fill="#0F172A" stroke="#F43F5E" stroke-width="3"/>
+                                <!-- División 4 cámaras -->
+                                <!-- Aurícula Derecha (Sup Izq en diagrama frontal) -->
+                                <rect x="235" y="195" width="62" height="52" rx="10" fill="#2563EB"/>
+                                <text x="266" y="225" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="13">AD</text>
+                                
+                                <!-- Aurícula Izquierda (Sup Der) -->
+                                <rect x="303" y="195" width="62" height="52" rx="10" fill="#DC2626"/>
+                                <text x="334" y="225" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="13">AI</text>
+
+                                <!-- Ventrículo Derecho (Inf Izq) -->
+                                <rect x="235" y="253" width="62" height="52" rx="10" fill="#1D4ED8"/>
+                                <text x="266" y="283" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="13">VD</text>
+
+                                <!-- Ventrículo Izquierdo (Inf Der) -->
+                                <rect x="303" y="253" width="62" height="52" rx="10" fill="#B91C1C"/>
+                                <text x="334" y="283" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="13">VI</text>
+                            </g>
+
+                            <!-- ================= NODO INFERIOR: ÓRGANOS Y TEJIDOS ================= -->
+                            <g id="node-body" class="transition-opacity duration-300">
+                                <rect x="180" y="405" width="240" height="75" rx="20" fill="#1E293B" stroke="#A855F7" stroke-width="2.5"/>
+                                <text x="300" y="439" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="16">ÓRGANOS Y TEJIDOS</text>
+                                <text x="300" y="459" text-anchor="middle" fill="#94A3B8" font-size="12">Capilares Sistémicos (O₂ → CO₂)</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Explicación Paso a Paso Dinámica -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- Tarjeta de Circulación Menor -->
+                        <div id="card-circ-menor" onclick="setCirculationMode('menor')" class="cursor-pointer bg-slate-900 border-2 border-blue-500/40 rounded-3xl p-6 transition-all hover:border-blue-400">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-extrabold uppercase">Circuito Corto</span>
+                                <span class="text-xs text-slate-400 font-semibold">Corazón ↔ Pulmones</span>
+                            </div>
+                            <h3 class="font-display text-2xl font-extrabold text-white mb-2">1. Circulación Menor (Pulmonar)</h3>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-3">
+                                Su objetivo es <strong class="text-white">oxigenar la sangre</strong> y eliminar el dióxido de carbono (CO₂).
+                            </p>
+                            <div class="text-xs sm:text-sm bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-slate-300 font-medium">
+                                <span class="text-blue-400 font-bold">Ventrículo Der.</span> → Arteria Pulmonar → <span class="text-sky-300 font-bold">Pulmones (Alvéolos)</span> → Venas Pulmonares → <span class="text-rose-400 font-bold">Aurícula Izq.</span>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta de Circulación Mayor -->
+                        <div id="card-circ-mayor" onclick="setCirculationMode('mayor')" class="cursor-pointer bg-slate-900 border-2 border-rose-500/40 rounded-3xl p-6 transition-all hover:border-rose-400">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 text-xs font-extrabold uppercase">Circuito Largo</span>
+                                <span class="text-xs text-slate-400 font-semibold">Corazón ↔ Todo el Cuerpo</span>
+                            </div>
+                            <h3 class="font-display text-2xl font-extrabold text-white mb-2">2. Circulación Mayor (Sistémica)</h3>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-3">
+                                Su objetivo es <strong class="text-white">nutrir y oxigenar</strong> cada órgano, músculo y célula del organismo.
+                            </p>
+                            <div class="text-xs sm:text-sm bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-slate-300 font-medium">
+                                <span class="text-rose-400 font-bold">Ventrículo Izq.</span> → Arteria Aorta → <span class="text-purple-400 font-bold">Capilares del Cuerpo</span> → Venas Cavas → <span class="text-blue-400 font-bold">Aurícula Der.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 4: COMPONENTES DE LA SANGRE                                   -->
+        <!-- ===================================================================== -->
+        <section id="sangre" class="min-h-screen py-20 px-4 sm:px-6 lg:px-8 border-b border-slate-800/80 bg-slate-900/40">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-rose-500 font-bold tracking-wider uppercase text-sm">04. Tejido Líquido Vital</span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mt-1">Composición de la Sangre</h2>
+                    <p class="text-slate-400 text-base sm:text-lg mt-3">
+                        Si centrifugamos una muestra de sangre, se divide en cuatro componentes esenciales. Selecciona cada tarjeta para conocer su proporción y función.
+                    </p>
+                </div>
+
+                <!-- Barra Visual de Proporción Sanguínea (Probeta Horizontal) -->
+                <div class="max-w-4xl mx-auto mb-12 bg-slate-900 p-6 rounded-3xl border border-slate-800 shadow-xl">
+                    <div class="flex justify-between text-xs sm:text-sm font-bold mb-2 px-1">
+                        <span class="text-amber-400">Plasma (55%)</span>
+                        <span class="text-slate-300">Glóbulos Blancos y Plaquetas (&lt;1%)</span>
+                        <span class="text-rose-500">Glóbulos Rojos (45%)</span>
+                    </div>
+                    <div class="w-full h-8 rounded-2xl overflow-hidden flex bg-slate-950 border border-slate-700 p-1 gap-1">
+                        <button onclick="highlightBloodCard('plasma')" class="h-full bg-gradient-to-r from-amber-400 to-yellow-500 rounded-l-xl transition-all hover:brightness-110" style="width: 55%;" title="Plasma: 55%"></button>
+                        <button onclick="highlightBloodCard('blancos')" class="h-full bg-slate-200 transition-all hover:brightness-110" style="width: 2%;" title="Leucocitos y Plaquetas: <1%"></button>
+                        <button onclick="highlightBloodCard('rojos')" class="h-full bg-gradient-to-r from-rose-600 to-red-700 rounded-r-xl transition-all hover:brightness-110" style="width: 43%;" title="Glóbulos Rojos: 45%"></button>
+                    </div>
+                </div>
+
+                <!-- 4 Tarjetas Interactivas de los Componentes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 1. Glóbulos Rojos -->
+                    <div id="blood-card-rojos" onclick="highlightBloodCard('rojos')" class="blood-card cursor-pointer bg-slate-900 border-2 border-rose-500/40 rounded-3xl p-6 transition-all hover:-translate-y-1 shadow-xl">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-500/20 flex items-center justify-center">
+                                <!-- SVG Disco bicóncavo -->
+                                <svg class="w-9 h-9 text-rose-500" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <circle cx="12" cy="12" r="4" fill="#991B1B"/>
+                                </svg>
+                            </div>
+                            <span class="text-2xl font-extrabold text-rose-500">45%</span>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white mb-1">Glóbulos Rojos</h3>
+                        <p class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-3">Eritrocitos</p>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Contienen <strong class="text-white">hemoglobina</strong> (proteína rica en hierro) que captura el oxígeno en los pulmones y lo lleva a todos los tejidos.
+                        </p>
+                        <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+                            <strong class="text-slate-200">Vida media:</strong> 120 días. No tienen núcleo.
+                        </div>
+                    </div>
+
+                    <!-- 2. Glóbulos Blancos -->
+                    <div id="blood-card-blancos" onclick="highlightBloodCard('blancos')" class="blood-card cursor-pointer bg-slate-900 border-2 border-slate-800 hover:border-sky-400/50 rounded-3xl p-6 transition-all hover:-translate-y-1 shadow-xl">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-sky-500/20 flex items-center justify-center">
+                                <svg class="w-9 h-9 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                            </div>
+                            <span class="text-2xl font-extrabold text-sky-400">&lt;1%</span>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white mb-1">Glóbulos Blancos</h3>
+                        <p class="text-xs font-bold text-sky-400 uppercase tracking-wider mb-3">Leucocitos</p>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Son el <strong class="text-white">ejército inmunológico</strong>. Identifican, atacan y destruyen virus, bacterias y células extrañas.
+                        </p>
+                        <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+                            <strong class="text-slate-200">Tipos:</strong> Linfocitos, neutrófilos, monocitos.
+                        </div>
+                    </div>
+
+                    <!-- 3. Plaquetas -->
+                    <div id="blood-card-plaquetas" onclick="highlightBloodCard('plaquetas')" class="blood-card cursor-pointer bg-slate-900 border-2 border-slate-800 hover:border-purple-400/50 rounded-3xl p-6 transition-all hover:-translate-y-1 shadow-xl">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-purple-500/20 flex items-center justify-center">
+                                <svg class="w-9 h-9 text-purple-400" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2L15 8L21 9L17 14L18 20L12 17L6 20L7 14L3 9L9 8L12 2Z"/>
+                                </svg>
+                            </div>
+                            <span class="text-2xl font-extrabold text-purple-400">&lt;1%</span>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white mb-1">Plaquetas</h3>
+                        <p class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-3">Trombocitos</p>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Fragmentos celulares encargados de la <strong class="text-white">coagulación</strong>. Forman tapones para detener hemorragias al herirnos.
+                        </p>
+                        <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+                            <strong class="text-slate-200">Acción:</strong> Se agrupan formando redes de fibrina.
+                        </div>
+                    </div>
+
+                    <!-- 4. Plasma -->
+                    <div id="blood-card-plasma" onclick="highlightBloodCard('plasma')" class="blood-card cursor-pointer bg-slate-900 border-2 border-slate-800 hover:border-amber-400/50 rounded-3xl p-6 transition-all hover:-translate-y-1 shadow-xl">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-500/20 flex items-center justify-center">
+                                <svg class="w-9 h-9 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                </svg>
+                            </div>
+                            <span class="text-2xl font-extrabold text-amber-400">55%</span>
+                        </div>
+                        <h3 class="font-display text-xl sm:text-2xl font-extrabold text-white mb-1">Plasma Sanguíneo</h3>
+                        <p class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-3">Matriz Líquida</p>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                            Fluido amarillento compuesto en un <strong class="text-white">90% por agua</strong>. Transporta hormonas, nutrientes, proteínas y desechos.
+                        </p>
+                        <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
+                            <strong class="text-slate-200">Contiene:</strong> Albúmina, anticuerpos y electrolitos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 5: DATOS CURIOSOS Y SALUD CARDIOVASCULAR                      -->
+        <!-- ===================================================================== -->
+        <section id="salud" class="min-h-screen py-20 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-12">
+                    <span class="text-emerald-400 font-bold tracking-wider uppercase text-sm">05. Conclusión y Prevención</span>
+                    <h2 class="font-display text-3xl sm:text-5xl font-extrabold text-white mt-1">Datos Fascinantes y Cuidado</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Columna Izquierda: Datos Curiosos -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-rose-400 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            ¿Sabías qué? (Datos de Impacto)
+                        </h3>
+
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-rose-500/15 text-rose-400 font-extrabold text-xl flex items-center justify-center shrink-0">2.5x</div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg">Vueltas a la Tierra</h4>
+                                <p class="text-slate-300 text-sm sm:text-base mt-1">Si extendiéramos todos los vasos sanguíneos de un adulto en línea recta, medirían unos <strong>100,000 km</strong>, suficiente para dar 2.5 vueltas al planeta.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-blue-500/15 text-blue-400 font-extrabold text-xl flex items-center justify-center shrink-0">7,500</div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg">Litros bombeados al día</h4>
+                                <p class="text-slate-300 text-sm sm:text-base mt-1">El corazón bombea alrededor de 5 litros por minuto, lo que equivale a llenar un camión cisterna pequeño cada día.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-400 font-extrabold text-xl flex items-center justify-center shrink-0">⚡</div>
+                            <div>
+                                <h4 class="font-bold text-white text-lg">Electricidad propia</h4>
+                                <p class="text-slate-300 text-sm sm:text-base mt-1">Gracias al <strong>nódulo sinoauricular</strong> (marcapasos natural), el corazón genera sus propios impulsos eléctricos y puede seguir latiendo incluso fuera del cuerpo si recibe oxígeno.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Prevención y Hábitos Saludables -->
+                    <div class="lg:col-span-6 bg-gradient-to-br from-slate-900 to-slate-900/60 border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-emerald-400 mb-6 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            5 Pilares de la Salud Cardiovascular
+                        </h3>
+
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3.5 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                                <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center shrink-0 text-sm">1</span>
+                                <div>
+                                    <strong class="text-white block text-base">Actividad Física Regular</strong>
+                                    <span class="text-slate-300 text-sm">Al menos 150 minutos semanales de ejercicio aeróbico fortalecen el músculo cardíaco.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3.5 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                                <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center shrink-0 text-sm">2</span>
+                                <div>
+                                    <strong class="text-white block text-base">Alimentación Balanceada</strong>
+                                    <span class="text-slate-300 text-sm">Priorizar frutas, verduras, grasas saludables (omega-3) y reducir sodio y grasas trans para evitar arteriosclerosis.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3.5 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                                <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center shrink-0 text-sm">3</span>
+                                <div>
+                                    <strong class="text-white block text-base">Cero Tabaco y Control del Estrés</strong>
+                                    <span class="text-slate-300 text-sm">El tabaquismo daña el endotelio arterial y eleva la presión sanguínea.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3.5 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                                <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center shrink-0 text-sm">4</span>
+                                <div>
+                                    <strong class="text-white block text-base">Control de Presión Arterial (120/80 mmHg)</strong>
+                                    <span class="text-slate-300 text-sm">Chequeos periódicos previenen la hipertensión silenciosa.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Sencillo -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-8 px-4 text-center text-slate-400 text-sm">
+        <p>Material Educativo Interactivo • Sistema Cardiovascular Humano</p>
+        <p class="text-xs text-slate-500 mt-1">Tip para expositor: Usa las flechas del teclado (<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">→</kbd>) para avanzar entre secciones.</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA INTERACTIVA EN JAVASCRIPT                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. BASE DE DATOS ANATÓMICA DEL CORAZÓN
+        const heartPartsData = {
+            auricula_derecha: {
+                badge: "Cavidad Superior Derecha",
+                bloodType: "Sangre Desoxigenada (CO₂)",
+                bloodColor: "bg-blue-500",
+                textColor: "text-blue-400",
+                borderColor: "border-blue-500/40",
+                title: "Aurícula Derecha",
+                desc: "Es la cámara receptora superior del lado derecho del corazón. Recibe toda la sangre pobre en oxígeno que regresa del cuerpo a través de las venas cavas superior e inferior.",
+                func: "Recibir la sangre venosa sistémica y enviarla hacia el ventrículo derecho.",
+                fact: "En su pared superior se encuentra el Nódulo Sinoauricular, el marcapasos natural que inicia cada latido."
+            },
+            ventriculo_derecho: {
+                badge: "Cavidad Inferior Derecha",
+                bloodType: "Sangre Desoxigenada (CO₂)",
+                bloodColor: "bg-blue-500",
+                textColor: "text-blue-400",
+                borderColor: "border-blue-500/40",
+                title: "Ventrículo Derecho",
+                desc: "Cámara muscular situada debajo de la aurícula derecha. Cuando se contrae, impulsa la sangre desoxigenada a través de la válvula pulmonar hacia la arteria pulmonar rumbo a los pulmones.",
+                func: "Bombear sangre hacia los pulmones (Circulación Menor).",
+                fact: "Trabaja a una presión mucho menor que el ventrículo izquierdo porque los pulmones están justo al lado del corazón."
+            },
+            auricula_izquierda: {
+                badge: "Cavidad Superior Izquierda",
+                bloodType: "Sangre Oxigenada (O₂)",
+                bloodColor: "bg-rose-500",
+                textColor: "text-rose-400",
+                borderColor: "border-rose-500/40",
+                title: "Aurícula Izquierda",
+                desc: "Recibe la sangre recién oxigenada proveniente de los pulmones a través de las cuatro venas pulmonares y la impulsa hacia el ventrículo izquierdo pasando por la válvula mitral.",
+                func: "Recibir sangre oxigenada pulmonar y llenar el ventrículo izquierdo.",
+                fact: "Es la única estructura que recibe sangre oxigenada a través de venas (las venas pulmonares)."
+            },
+            ventriculo_izquierdo: {
+                badge: "Cavidad Inferior Izquierda",
+                bloodType: "Sangre Oxigenada (O₂)",
+                bloodColor: "bg-rose-500",
+                textColor: "text-rose-400",
+                borderColor: "border-rose-500/40",
+                title: "Ventrículo Izquierdo",
+                desc: "Es la cámara más fuerte y musculosa del corazón. Recibe sangre rica en oxígeno desde la aurícula izquierda y la bombea con gran presión hacia la arteria aorta para abastecer a todo el cuerpo.",
+                func: "Impulsar la sangre hacia la Circulación Mayor (Sistémica).",
+                fact: "Su pared muscular (miocardio) es hasta 3 veces más gruesa que la del ventrículo derecho debido a la alta presión que debe generar."
+            },
+            valvulas: {
+                badge: "Control Unidireccional",
+                bloodType: "Regulación de Flujo",
+                bloodColor: "bg-amber-400",
+                textColor: "text-amber-400",
+                borderColor: "border-amber-400/40",
+                title: "Válvulas Cardíacas",
+                desc: "Son compuertas fibrosas que se abren y cierran con los cambios de presión para garantizar que la sangre fluya en una sola dirección y nunca retroceda.",
+                func: "Evitar el reflujo sanguíneo entre aurículas, ventrículos y arterias.",
+                fact: "El sonido clásico del latido ('lub-dub') es producido precisamente por el cierre de estas válvulas (Tricúspide, Mitral, Pulmonar y Aórtica)."
+            },
+            grandes_vasos: {
+                badge: "Autopistas Principales",
+                bloodType: "Entrada y Salida",
+                bloodColor: "bg-purple-400",
+                textColor: "text-purple-400",
+                borderColor: "border-purple-400/40",
+                title: "Aorta y Venas Cavas",
+                desc: "La Arteria Aorta es el vaso sanguíneo más grande del cuerpo y distribuye sangre oxigenada. Las Venas Cavas (Superior e Inferior) recolectan la sangre usada de todo el organismo.",
+                func: "Conectar el corazón con el circuito sistémico completo.",
+                fact: "La arteria aorta tiene un diámetro aproximado de 2.5 a 3 centímetros (similar al de una manguera de jardín)."
+            }
+        };
+
+        // Seleccionar parte del corazón en la Sección 2
+        function selectHeartPart(partKey) {
+            const data = heartPartsData[partKey];
+            if (!data) return;
+
+            const card = document.getElementById('heart-detail-card');
+            card.className = `bg-slate-900 border-2 ${data.borderColor} rounded-3xl p-6 sm:p-8 shadow-2xl transition-all`;
+
+            document.getElementById('detail-badge').textContent = data.badge;
+            document.getElementById('detail-badge').className = `px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-slate-800 ${data.textColor}`;
+            
+            document.getElementById('detail-blood-type').innerHTML = `<span class="w-3 h-3 rounded-full ${data.bloodColor}"></span> ${data.bloodType}`;
+            document.getElementById('detail-blood-type').className = `flex items-center gap-1.5 text-xs font-bold ${data.textColor}`;
+
+            document.getElementById('detail-title').textContent = data.title;
+            document.getElementById('detail-desc').textContent = data.desc;
+            document.getElementById('detail-function').textContent = data.func;
+            document.getElementById('detail-fact').textContent = data.fact;
+
+            // Resaltar botón activo
+            document.querySelectorAll('.part-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-white', 'bg-slate-700');
+            });
+            const activeBtn = document.getElementById(`btn-part-${partKey}`);
+            if (activeBtn) {
+                activeBtn.classList.add('ring-2', 'ring-white', 'bg-slate-700');
+            }
+        }
+
+        // Alternar pestañas entre Corazón y Vasos Sanguíneos
+        function switchAnatomyTab(tab) {
+            const viewCorazon = document.getElementById('view-corazon');
+            const viewVasos = document.getElementById('view-vasos');
+            const tabCorazon = document.getElementById('tab-corazon');
+            const tabVasos = document.getElementById('tab-vasos');
+
+            if (tab === 'corazon') {
+                viewCorazon.classList.remove('hidden');
+                viewVasos.classList.add('hidden');
+                tabCorazon.className = "px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white transition-all";
+                tabVasos.className = "px-5 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition-all";
+            } else {
+                viewCorazon.classList.add('hidden');
+                viewVasos.classList.remove('hidden');
+                tabVasos.className = "px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white transition-all";
+                tabCorazon.className = "px-5 py-2.5 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition-all";
+            }
+        }
+
+        // 2. SIMULADOR DE CIRCULACIÓN MAYOR Y MENOR (SECCIÓN 3)
+        let isExerciseMode = false;
+
+        function setCirculationMode(mode) {
+            const circuitMenor = document.getElementById('circuit-menor');
+            const circuitMayor = document.getElementById('circuit-mayor');
+            const nodeLungs = document.getElementById('node-lungs');
+            const nodeBody = document.getElementById('node-body');
+            const cardMenor = document.getElementById('card-circ-menor');
+            const cardMayor = document.getElementById('card-circ-mayor');
+            const statusBadge = document.getElementById('sim-status-badge');
+
+            // Resetear estilos de botones
+            document.querySelectorAll('.circ-mode-btn').forEach(btn => {
+                btn.className = "circ-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all";
+            });
+            document.getElementById(`circ-btn-${mode}`).className = "circ-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white transition-all";
+
+            if (mode === 'ambas') {
+                circuitMenor.style.opacity = '1';
+                circuitMayor.style.opacity = '1';
+                nodeLungs.style.opacity = '1';
+                nodeBody.style.opacity = '1';
+                cardMenor.style.opacity = '1';
+                cardMayor.style.opacity = '1';
+                statusBadge.textContent = "Vista: Circuito Completo";
+            } else if (mode === 'menor') {
+                circuitMenor.style.opacity = '1';
+                nodeLungs.style.opacity = '1';
+                circuitMayor.style.opacity = '0.15';
+                nodeBody.style.opacity = '0.2';
+                cardMenor.style.opacity = '1';
+                cardMayor.style.opacity = '0.45';
+                statusBadge.textContent = "Enfoque: Circulación Menor (Pulmonar)";
+            } else if (mode === 'mayor') {
+                circuitMayor.style.opacity = '1';
+                nodeBody.style.opacity = '1';
+                circuitMenor.style.opacity = '0.15';
+                nodeLungs.style.opacity = '0.2';
+                cardMayor.style.opacity = '1';
+                cardMenor.style.opacity = '0.45';
+                statusBadge.textContent = "Enfoque: Circulación Mayor (Sistémica)";
+            }
+        }
+
+        function toggleHeartRate() {
+            isExerciseMode = !isExerciseMode;
+            const root = document.documentElement;
+            const btn = document.getElementById('btn-heart-rate');
+            const dot = document.getElementById('bpm-dot');
+            const label = document.getElementById('bpm-label');
+
+            if (isExerciseMode) {
+                // Modo Ejercicio: 140 LPM (Latido y flujo más rápido)
+                root.style.setProperty('--beat-duration', '0.45s');
+                root.style.setProperty('--flow-speed', '0.6s');
+                btn.className = "px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/40 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+                label.textContent = "Ejercicio: 145 LPM";
+            } else {
+                // Modo Reposo: 70 LPM
+                root.style.setProperty('--beat-duration', '1s');
+                root.style.setProperty('--flow-speed', '1.5s');
+                btn.className = "px-4 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping";
+                label.textContent = "Reposo: 70 LPM";
+            }
+        }
+
+        // 3. RESALTAR TARJETAS DE SANGRE (SECCIÓN 4)
+        function highlightBloodCard(type) {
+            document.querySelectorAll('.blood-card').forEach(card => {
+                card.classList.remove('ring-2', 'ring-white', 'scale-[1.02]');
+            });
+            const target = document.getElementById(`blood-card-${type}`);
+            if (target) {
+                target.classList.add('ring-2', 'ring-white', 'scale-[1.02]');
+            }
+        }
+
+        // 4. NAVEGACIÓN DE DIAPOSITIVAS / SECCIONES Y MODO PROYECTOR
+        const sections = ['hero', 'anatomia', 'circulacion', 'sangre', 'salud'];
+        let currentSlideIndex = 0;
+
+        function navigateTo(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+                updateActiveNav(sectionId);
+            }
+        }
+
+        function updateActiveNav(sectionId) {
+            currentSlideIndex = sections.indexOf(sectionId);
+            if (currentSlideIndex === -1) currentSlideIndex = 0;
+
+            document.getElementById('slide-indicator').textContent = `${currentSlideIndex + 1} / ${sections.length}`;
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === sectionId) {
+                    btn.className = "nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-rose-600 text-white shadow-md shadow-rose-600/20";
+                } else {
+                    btn.className = "nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap";
+                }
+            });
+        }
+
+        function nextSlide() {
+            const nextIndex = (currentSlideIndex + 1) % sections.length;
+            navigateTo(sections[nextIndex]);
+        }
+
+        function prevSlide() {
+            const prevIndex = (currentSlideIndex - 1 + sections.length) % sections.length;
+            navigateTo(sections[prevIndex]);
+        }
+
+        // Soporte para teclas de dirección en exposición
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Detectar sección visible al hacer scroll manual
+        window.addEventListener('scroll', () => {
+            const scrollPosition = window.scrollY + 250;
+            sections.forEach(secId => {
+                const sec = document.getElementById(secId);
+                if (sec && scrollPosition >= sec.offsetTop && scrollPosition < sec.offsetTop + sec.offsetHeight) {
+                    updateActiveNav(secId);
+                }
+            });
+        });
+
+        // Modo Pantalla Completa para Proyector
+        function toggleFullScreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            } catch (err) {
+                console.warn("Pantalla completa no disponible en este entorno:", err);
+            }
+        }
+
+        // Inicializar estado por defecto al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            selectHeartPart('ventriculo_izquierdo');
+        });
+    </script>
+</body>
+</html>
